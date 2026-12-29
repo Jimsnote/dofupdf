@@ -1,6 +1,16 @@
 import type { Guide } from './types';
 import { howToPasswordProtectPdf } from './how-to-password-protect-pdf';
 import { howToUnlockPdf } from './how-to-unlock-pdf';
+import { howToRedactPdf } from './how-to-redact-pdf';
+import { howToMergePdf } from './how-to-merge-pdf';
+import { howToSplitPdf } from './how-to-split-pdf';
+import { howToCompressPdf } from './how-to-compress-pdf';
+import { howToOrganizePdfPages } from './how-to-organize-pdf-pages';
+import { howToConvertJpgToPdf } from './how-to-convert-jpg-to-pdf';
+import { howToPrintReceiptsOnOneA4 } from './how-to-print-receipts-on-one-a4';
+import { howToAddHankoSealToPdf } from './how-to-add-hanko-seal-to-pdf';
+import { howToRenameInvoicePdfs } from './how-to-rename-invoice-pdfs';
+import { howToCheckPdfBeforeSubmitting } from './how-to-check-pdf-before-submitting';
 import { nenmatsuChoseiPdf } from './nenmatsu-chosei-pdf';
 import { kakuteiShinkokuPdfPassword } from './kakutei-shinkoku-pdf-password';
 import { ppapPdfPassword } from './ppap-pdf-password';
@@ -20,14 +30,26 @@ import { companyConfidentialPdfLocalTool } from './company-confidential-pdf-loca
  * tutorials rendered at /guides/<slug>/; the sitemap and both guide routes
  * derive from this list, so adding a guide here is enough to publish it.
  *
- * W1 consolidation: only the two password guides stayed published at first.
- * W4 adds the 10-guide "PDF文書セキュリティ" cluster (seasonal, PPAP, kake
- * family, troubleshooting). The other pre-W4 guide data files remain in this
- * folder (code is kept, unpublished) and return 410 via src/worker/index.js.
+ * 25 live guides covering password security, redaction, electronic hanko,
+ * invoicing/bookkeeping, pre-submit check, and core PDF editing. The other
+ * 10 guide data files remain in this folder (unpublished) and return 410
+ * via src/worker/index.js.
  */
 export const guides: Guide[] = [
   howToPasswordProtectPdf,
   howToUnlockPdf,
+  howToRedactPdf,
+  // Japanese business & bookkeeping tools
+  howToRenameInvoicePdfs,
+  howToCheckPdfBeforeSubmitting,
+  howToPrintReceiptsOnOneA4,
+  howToAddHankoSealToPdf,
+  // Core PDF utilities
+  howToCompressPdf,
+  howToMergePdf,
+  howToSplitPdf,
+  howToOrganizePdfPages,
+  howToConvertJpgToPdf,
   // W4 cluster — seasonal first (nenmatsu-chosei is in season Oct–Dec)
   nenmatsuChoseiPdf,
   kakuteiShinkokuPdfPassword,

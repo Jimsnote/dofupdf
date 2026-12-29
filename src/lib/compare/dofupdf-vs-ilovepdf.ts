@@ -41,7 +41,7 @@ export const dofuPdfVsIlovepdf: Compare = {
     },
     {
       feature: 'ツールの数',
-      dofuPdf: 'パスワード設定・解除の2ツール＋まとめて処理（Pro）',
+      dofuPdf: '保護・墨消し・電子印鑑・電帳法・圧縮・結合など14ツール＋まとめて処理（Pro）',
       them: '30以上のツール、PDFをWordへ、電子署名、OCRを含む',
     },
   ],

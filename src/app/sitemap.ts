@@ -16,23 +16,35 @@ const staticPaths = ['', '/about', '/privacy', '/terms', '/faq', '/tools', '/pdf
  * dateModified/datePublished が正（この表より優先）。
  */
 const CONTENT_DATES: Record<string, string> = {
-  // 2026-11-02：批次 A（首页支柱句/隐私§3/工具页 privacyText）与批次 B（pricing 新 key）实改
-  '': '2026-11-02',
+  // 2026-12-29：日本市場向け14ツール化・完全墨消し・電子印鑑・Pro横展開・プライバシー§3更新
+  '': '2026-12-29',
   '/about': '2026-10-28',
-  '/privacy': '2026-11-17',
+  '/privacy': '2026-12-29',
   '/terms': '2026-11-02',
-  '/faq': '2026-10-28',
-  '/tools': '2026-10-28',
+  '/faq': '2026-12-29',
+  '/tools': '2026-12-29',
   '/pdf-password': '2026-10-28',
-  '/pricing': '2026-11-17',
+  '/pricing': '2026-12-29',
   '/tokushoho': '2026-11-17',
-  '/protect-pdf': '2026-11-02',
+  '/protect-pdf': '2026-12-29',
   '/unlock-pdf': '2026-11-02',
-  '/guides': '2026-11-01',
-  '/compare': '2026-10-28',
-  '/compare/dofupdf-vs-ilovepdf': '2026-10-28',
-  '/compare/dofupdf-vs-smallpdf': '2026-10-28',
-  '/compare/dofupdf-vs-sejda': '2026-10-28',
+  '/redact-pdf': '2026-12-29',
+  '/compress-pdf': '2026-12-29',
+  '/invoice-rename': '2026-12-29',
+  '/receipt-sheet': '2026-12-29',
+  '/pdf-check': '2026-12-29',
+  '/hanko-pdf': '2026-12-29',
+  '/sign-pdf': '2026-12-29',
+  '/merge-pdf': '2026-12-29',
+  '/split-pdf': '2026-12-29',
+  '/organize-pdf': '2026-12-29',
+  '/jpg-to-pdf': '2026-12-29',
+  '/heic-to-pdf': '2026-12-29',
+  '/guides': '2026-12-29',
+  '/compare': '2026-12-29',
+  '/compare/dofupdf-vs-ilovepdf': '2026-12-29',
+  '/compare/dofupdf-vs-smallpdf': '2026-12-29',
+  '/compare/dofupdf-vs-sejda': '2026-12-29',
 };
 
 /** Live tool pages, derived from the central registry. */

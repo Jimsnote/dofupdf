@@ -30,6 +30,7 @@ import { FileDropzone } from './FileDropzone';
 import { ToolShell } from './ToolShell';
 import { formatBytes } from './DownloadCard';
 import { toolErrorMessage } from './tool-error';
+import { tools } from '@/lib/tools';
 
 interface PdfCheckToolProps {
   dict: Dictionary;
@@ -389,7 +390,9 @@ export function PdfCheckTool({ dict }: PdfCheckToolProps) {
                                 <span className="font-medium text-slate-900">{findingLabel(f)}</span>
                                 <span className="text-slate-400"> — </span>
                                 {findingText(f)}
-                                {f.fixSlug && f.level !== 'pass' ? (
+                                {f.fixSlug &&
+                                f.level !== 'pass' &&
+                                tools.some((t) => t.slug === f.fixSlug && t.status === 'live') ? (
                                   <>
                                     {' '}
                                     <Link

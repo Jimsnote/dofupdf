@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import JSZip from 'jszip';
 import { FileText, Loader2, Trash2 } from 'lucide-react';
 import type { Dictionary } from '@/i18n/locales/ja';
@@ -16,6 +15,7 @@ import { FileDropzone } from './FileDropzone';
 import { ToolShell } from './ToolShell';
 import { DownloadCard, formatBytes } from './DownloadCard';
 import { toolErrorMessage } from './tool-error';
+import { ProGateBanner } from './ProGateBanner';
 import { useProStatus } from './use-pro-status';
 
 interface BatchPdfToolProps {
@@ -122,6 +122,12 @@ export function BatchPdfTool({ dict, mode }: BatchPdfToolProps) {
     setRows((prev) => prev.filter((row) => row.id !== id));
   }
 
+  function trimToFree() {
+    setResult(null);
+    setRows((prev) => prev.slice(0, FREE_BATCH_MAX));
+  }
+
+  const blockedByPro = rows.length > FREE_BATCH_MAX && !pro;
   const needsPassword = mode === 'protect' || changeMode;
   const passwordStartsWithDash = needsPassword && password.startsWith('-');
   const passwordOk =
@@ -131,16 +137,18 @@ export function BatchPdfTool({ dict, mode }: BatchPdfToolProps) {
   const passwordTooShort = needsPassword && password.length > 0 && password.length < 6;
 
   async function processBatch() {
-    if (rows.length === 0 || busy || !passwordOk) return;
+    if (rows.length === 0 || busy || !passwordOk || blockedByPro) return;
     setBusy(true);
     setError(null);
     setResult(null);
     setPartialNote(null);
     const controller = new AbortController();
     abortRef.current = controller;
+    const suffix = mode === 'protect' || changeMode ? '_protected' : '_unlocked';
     const finalNames = applyNameRuleBatch(
       rows.map((row) => row.file.name),
       pro ? nameRule : 'original',
+      suffix,
     );
     const zip = new JSZip();
     const log: BatchLogRow[] = [];
@@ -228,8 +236,6 @@ export function BatchPdfTool({ dict, mode }: BatchPdfToolProps) {
       setBusy(false);
     }
   }
-
-  const overFreeLimit = rows.length > FREE_BATCH_MAX;
 
   return (
     <ToolShell
@@ -327,13 +333,13 @@ export function BatchPdfTool({ dict, mode }: BatchPdfToolProps) {
       options={
         rows.length > 0 ? (
           <div className="space-y-5">
-            {overFreeLimit && !pro && !proLoading ? (
-              <p className="rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-900">
-                {dict.pro.notice}{' '}
-                <Link href="/pricing/" className="font-semibold underline-offset-2 hover:underline">
-                  {dict.pro.noticeLink}
-                </Link>
-              </p>
+            {blockedByPro && !proLoading ? (
+              <ProGateBanner
+                dict={dict}
+                count={rows.length}
+                freeMax={FREE_BATCH_MAX}
+                onTrimToFree={trimToFree}
+              />
             ) : null}
 
             {mode === 'unlock' ? (
@@ -440,7 +446,11 @@ export function BatchPdfTool({ dict, mode }: BatchPdfToolProps) {
                 className="mt-2 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:opacity-50 sm:max-w-md"
               >
                 <option value="original">{batch.nameRuleOriginal}</option>
-                <option value="suffix">{batch.nameRuleSuffix}</option>
+                <option value="suffix">
+                  {mode === 'protect' || changeMode
+                    ? batch.nameRuleSuffix
+                    : dict.pro.batchUnlockNameSuffix}
+                </option>
                 <option value="serial">{batch.nameRuleSerial}</option>
               </select>
             </div>
@@ -452,7 +462,7 @@ export function BatchPdfTool({ dict, mode }: BatchPdfToolProps) {
           <button
             type="button"
             onClick={() => void processBatch()}
-            disabled={rows.length === 0 || busy || !passwordOk}
+            disabled={rows.length === 0 || busy || !passwordOk || blockedByPro}
             className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-6 py-3 text-base font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : null}

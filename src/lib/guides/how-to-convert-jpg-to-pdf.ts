@@ -11,6 +11,8 @@ export const howToConvertJpgToPdf: Guide = {
   title: 'JPG画像をPDFファイルに変換する方法',
   description:
     'JPGまたはPNG画像を最大20枚、ブラウザで直接1つのA4 PDFにまとめられます。方向・配置オプション対応、アップロードなし、登録不要、永久に無料。',
+  datePublished: '2026-09-29',
+  dateModified: '2026-12-29',
   intro:
     'JPG画像をPDFに変換する最も速い方法は、ブラウザで直接処理することです。無料の [DofuPDF JPGをPDFへツール](/jpg-to-pdf/) を開き、JPGまたはPNG画像を最大20枚追加してから、ページ方向と配置を選び、「PDFに変換」をクリックすれば、結果を images.pdf としてダウンロードできます。変換はお使いの端末の中でローカルに実行されるため、写真がサーバーにアップロードされることはありません。アカウントも、待ち行列も、ウォーターマークもありません。',
   quickSteps: [
@@ -60,7 +62,7 @@ export const howToConvertJpgToPdf: Guide = {
       heading: '新しいPDFでできること',
       paragraphs: [
         '変換はより大きな作業の一段階であることが多いものです。PDFが大きすぎてメールで送りにくいなら [PDF圧縮](/compress-pdf/) を使ってください。契約書にスキャンページを足すなど、既存の文書とまとめたいなら [PDF結合](/merge-pdf/) を使ってください。',
-        'ページ順が気に入らなければ、もう一度変換するのではなく [PDFページ整理](/organize-pdf/) でページをドラッグして並べ替え、回転、削除してください。逆にPDFページを画像として取り出すときは [PDFをJPGへ](/pdf-to-jpg/) を使ってください。',
+        'ページ順が気に入らなければ、もう一度変換するのではなく [PDFページ整理](/organize-pdf/) でページをドラッグして並べ替え、回転、削除してください。領収書の写真なら、[領収書まとめ印刷](/receipt-sheet/) でA4用紙1枚に並べて印刷できます。',
       ],
     },
   ],
@@ -107,7 +109,7 @@ export const howToConvertJpgToPdf: Guide = {
   faqs: [
     {
       q: 'DofuPDFでのJPGからPDFへ変換は本当に無料ですか？',
-      a: 'はい。DofuPDFのすべてのツールは永久に無料で、1日の上限、ウォーターマーク、有料料金プランもありません。変換は自分の端末で実行されるため、サーバーコストをユーザーに転嫁することがありません。',
+      a: 'はい。JPGからPDFへの変換は無料で、1日の上限やウォーターマークはありません。変換は自分の端末で実行されるため無料で提供しています。一括処理やプリセット保存には買い切りの Pro（¥4,980）をご用意しています。',
     },
     {
       q: '一度に何枚まで、どのくらいの大きさの画像を変換できますか？',
@@ -126,5 +128,5 @@ export const howToConvertJpgToPdf: Guide = {
       a: 'いいえ。画像はそのままの姿でPDFに挿入され、再圧縮しません。ただ一つの例外はEXIF回転タグのあるスマホ写真で、正しく表示されるよう高品質で一度だけ再エンコードされます。',
     },
   ],
-  related: ['how-to-convert-pdf-to-jpg', 'how-to-merge-pdf', 'how-to-compress-pdf'],
+  related: ['how-to-print-receipts-on-one-a4', 'how-to-merge-pdf', 'how-to-compress-pdf'],
 };

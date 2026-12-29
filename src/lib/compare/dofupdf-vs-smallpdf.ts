@@ -41,7 +41,7 @@ export const dofuPdfVsSmallpdf: Compare = {
     },
     {
       feature: '目立つ追加機能',
-      dofuPdf: 'ページを視覚的に整理、OfficeをMarkdownへ、オープンソースのコード',
+      dofuPdf: '完全墨消し・電子印鑑・電帳法リネーム・領収書A4印刷・提出前チェック、オープンソース',
       them: '電子署名、AI文書要約、デスクトップおよびモバイルアプリ',
     },
   ],

@@ -4,7 +4,7 @@ import type { Locale } from '@/i18n/config';
 import type { Dictionary } from '@/i18n/locales/ja';
 import { guides } from '@/lib/guides';
 import { localizedPath } from '@/lib/seo';
-import { liveTools } from '@/lib/tools';
+import { toolGroups } from '@/lib/tools';
 import { BreadcrumbJsonLd } from '@/components/seo/BreadcrumbJsonLd';
 
 interface ToolsIndexPageProps {
@@ -13,12 +13,13 @@ interface ToolsIndexPageProps {
 }
 
 /**
- * Tools directory (/tools/): after the W1 consolidation this is a curated
- * page — the two password tools, plus entry points to the /pdf-password/ hub
- * and the two password guides.
+ * Tools directory (/tools/): grouped by category (security, business, stamp,
+ * organize, convert) for the 14 live tools, plus the /pdf-password/ hub and
+ * featured guides.
  */
 export function ToolsIndexPage({ locale, dict }: ToolsIndexPageProps) {
   const copy = dict.toolsIndex;
+  const groups = toolGroups();
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
@@ -33,31 +34,38 @@ export function ToolsIndexPage({ locale, dict }: ToolsIndexPageProps) {
       </h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-slate-600">{copy.subheading}</p>
 
-      <section aria-labelledby="tools-index-tools" className="mt-12">
-        <h2 id="tools-index-tools" className="text-xl font-bold tracking-tight text-slate-900">
+      <section aria-labelledby="tools-index-tools" className="mt-12 space-y-12">
+        <h2 id="tools-index-tools" className="sr-only">
           {copy.toolsHeading}
         </h2>
-        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {liveTools.map((tool) => {
-            const Icon = tool.icon;
-            const toolCopy = dict.tools[tool.i18nKey];
-            return (
-              <Link
-                key={tool.slug}
-                href={localizedPath(locale, `/${tool.slug}`)}
-                className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
-              >
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
-                  <Icon className="h-5 w-5" aria-hidden />
-                </div>
-                <h3 className="mt-4 text-base font-semibold text-slate-900">{toolCopy.name}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                  {toolCopy.description}
-                </p>
-              </Link>
-            );
-          })}
-        </div>
+        {groups.map((group) => (
+          <div key={group.category}>
+            <h3 className="text-xl font-bold tracking-tight text-slate-900">
+              {copy.categories[group.category]}
+            </h3>
+            <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {group.tools.map((tool) => {
+                const Icon = tool.icon;
+                const toolCopy = dict.tools[tool.i18nKey];
+                return (
+                  <Link
+                    key={tool.slug}
+                    href={localizedPath(locale, `/${tool.slug}`)}
+                    className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
+                  >
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                      <Icon className="h-5 w-5" aria-hidden />
+                    </div>
+                    <h4 className="mt-4 text-base font-semibold text-slate-900">{toolCopy.name}</h4>
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                      {toolCopy.description}
+                    </p>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </section>
 
       <section aria-labelledby="tools-index-guides" className="mt-14">

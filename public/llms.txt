@@ -1,42 +1,72 @@
 # DofuPDF
 
-> プライバシーを守る無料PDFツール — 100%クライアント側で処理、アップロードなし、登録なし、永久無料。
+> プライバシーを守る無料PDFツール — 100%クライアント側で処理、アップロードなし、登録なし。
 
-DofuPDFは無料のブラウザベースPDFツールです。既存のオンラインPDFツールとは異なり、DofuPDFはWebAssemblyを使ってすべてのファイルをユーザーの端末内でローカルに処理します — ファイルはサーバーにアップロードされません。アカウント、メールアドレス、登録は不要です。単一ファイルの保護・解除は回数制限のない完全無料で、4ファイル以上のまとめて処理は買い切りの Pro（¥4,980）です。そのため、契約書、医療記録、金融明細といった機密文書にも安全に使えます。
+DofuPDFは日本のビジネス文書・経理・機密処理に特化したブラウザベースPDFツールです。WebAssemblyを使ってすべてのファイルを端末内でローカルに処理するため、ファイルはサーバーにアップロードされません。アカウント、メールアドレス、登録は不要です。全14ツールの単一ファイル処理とまとめて処理3件までは無料で、4〜50件の一括処理（保護・解除・圧縮・電帳法リネーム・メタデータ消去）とローカル設定プリセット保存は買い切りの Pro（¥4,980、3台まで）です。
 
 ## 主な特徴
 
 - 100%クライアント側処理: ファイルは端末から外に出ず、どのサーバーにもアップロードされません。
 - 登録なし: アカウントもメールアドレスも個人情報も不要です。
-- 単一ファイルは永久無料: 保護・解除は無料で、使用制限も透かしもありません。まとめて処理は買い切りの Pro です。
+- 単一ファイルは無料・Proは買い切り: 個別作業とまとめて処理3件までは無料。4〜50件の一括処理とプリセット保存は買い切り ¥4,980（3台まで）。
 - オープンソース: 全ソースコードはGNU AGPL-3.0ライセンスで公開され、GitHubで検証できます。
 - 検証可能なプライバシー: インターネットを切断してもツールは動作を続け、ブラウザの開発者ツールでアップロードが一切発生しないことを確認できます。
-- 日本語対応: すべてのページとツールが日本語で提供されます。
+- 日本語・日本業務対応: 電子印鑑、契印・割り印、電帳法リネーム、領収書A4まとめ印刷、入管・e-Tax提出前チェックに対応。
 
-## ツール
+## ツール（全14ツール）
 
 次のツールはすべてブラウザ内で100%クライアント側に実行されます:
 
-- PDFにパスワードを設定する — AES-256でPDFを暗号化し、印刷・コピー・編集の権限を設定します。 https://dofupdf.com/protect-pdf/
-- PDFロック解除 — パスワードを知っているPDFの保護を、ブラウザ内でそのまま除去します。 https://dofupdf.com/unlock-pdf/
-- PDFパスワードのすべて — 設定・変更・解除、権限、安全な送り方を一括解説するハブページ。 https://dofupdf.com/pdf-password/
+### 保護・墨消し
+- PDFにパスワードを設定する — AES-256でPDFを暗号化し、印刷・コピー・編集の権限を設定（まとめて処理・権限プリセット対応）。 https://dofupdf.com/protect-pdf/
+- PDFロック解除 — パスワードを知っているPDFの保護をローカルで除去（まとめて解除・パスワード一括変更対応）。 https://dofupdf.com/unlock-pdf/
+- PDF黒塗り・完全墨消し — 指定範囲を画像化して下層テキストを完全消去し、XMPメタデータも同時削除（一括消去対応）。 https://dofupdf.com/redact-pdf/
+
+### 経理・提出書類
+- 電帳法リネーム — 請求書・領収書PDFの日付と金額を自動抽出し、YYYYMMDD_金額_取引先の形式でリネーム（最大50件ZIP・取引先プリセット対応）。 https://dofupdf.com/invoice-rename/
+- 提出前PDFチェック — 入管の在留申請・e-Tax・メール添付の条件に合わせてサイズ・ページ数・セキュリティ・白紙を検査。 https://dofupdf.com/pdf-check/
+- 領収書まとめ印刷 — 電子領収書・請求書PDFをA4用紙1枚に並べて印刷（綴じしろ・切り取りガイド線対応）。 https://dofupdf.com/receipt-sheet/
+- PDF圧縮 — Ghostscript WASMで3段階に縮小（まとめて圧縮対応）。 https://dofupdf.com/compress-pdf/
+
+### 押印・署名
+- 契印・割り印（電子印鑑対応） — ブラウザ内で丸印・データ印・角印を作成、または画像を読み込んで綴じ目・通し印を押印。 https://dofupdf.com/hanko-pdf/
+- PDFに署名 — 手書き・電子印鑑・署名画像をページに配置。 https://dofupdf.com/sign-pdf/
+
+### 結合・分割・整理・変換
+- PDF結合 — 複数PDFをお好みの順で1つに結合。 https://dofupdf.com/merge-pdf/
+- PDF分割 — ページ範囲やNページごとに分割。 https://dofupdf.com/split-pdf/
+- ページ整理 — ドラッグ&ドロップで並べ替え・回転・削除。 https://dofupdf.com/organize-pdf/
+- JPGをPDFに — JPG/PNG画像をA4 PDFに変換。 https://dofupdf.com/jpg-to-pdf/
+- HEICをPDFに — iPhoneのHEIC写真をA4 PDFに変換。 https://dofupdf.com/heic-to-pdf/
 
 ## ページ
 
 - ホーム: https://dofupdf.com/
+- PDFパスワードのすべて: https://dofupdf.com/pdf-password/
 - 概要: https://dofupdf.com/about/
 - プライバシーポリシー: https://dofupdf.com/privacy/
 - 利用規約: https://dofupdf.com/terms/
 - よくある質問: https://dofupdf.com/faq/
 - ツール一覧: https://dofupdf.com/tools/
 - Pro（価格とライセンス登録）: https://dofupdf.com/pricing/
+- 特定商取引法に基づく表記: https://dofupdf.com/tokushoho/
 
-## ガイド
+## ガイド（全25編）
 
-パスワード関連のステップバイステップガイド（全15編）: https://dofupdf.com/guides/
+ステップバイステップガイド一覧: https://dofupdf.com/guides/
 
 - PDFにパスワードをかける方法: https://dofupdf.com/guides/how-to-password-protect-pdf/
 - パスワードを知っているPDFのロックを解除する方法: https://dofupdf.com/guides/how-to-unlock-pdf/
+- PDFを完全に黒塗り・墨消しする方法: https://dofupdf.com/guides/how-to-redact-pdf/
+- 請求書PDFを電帳法の形に一括リネームする方法: https://dofupdf.com/guides/how-to-rename-invoice-pdfs/
+- PDFを提出する前に条件に合うか確かめる方法: https://dofupdf.com/guides/how-to-check-pdf-before-submitting/
+- 領収書をA4用紙1枚にまとめて印刷する方法: https://dofupdf.com/guides/how-to-print-receipts-on-one-a4/
+- PDFに契印・割り印を押す方法: https://dofupdf.com/guides/how-to-add-hanko-seal-to-pdf/
+- PDFファイルサイズを減らす圧縮方法: https://dofupdf.com/guides/how-to-compress-pdf/
+- PDFファイルをオンラインで結合する方法: https://dofupdf.com/guides/how-to-merge-pdf/
+- PDFをページまたは範囲で分割する方法: https://dofupdf.com/guides/how-to-split-pdf/
+- PDFページの順序入れ替え・削除・回転の方法: https://dofupdf.com/guides/how-to-organize-pdf-pages/
+- JPG画像をPDFファイルに変換する方法: https://dofupdf.com/guides/how-to-convert-jpg-to-pdf/
 - 年末調整の書類PDFにパスワードをかける方法: https://dofupdf.com/guides/nenmatsu-chosei-pdf/
 - 確定申告のPDFにパスワードをかける方法（本人確認書類の送付）: https://dofupdf.com/guides/kakutei-shinkoku-pdf-password/
 - PPAPの代わりにパスワード付きPDFを送る方法: https://dofupdf.com/guides/ppap-pdf-password/

@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { FileText, Loader2, Trash2, Sparkles } from 'lucide-react';
+import Link from 'next/link';
+import { BookmarkPlus, FileText, Loader2, Trash2, Sparkles } from 'lucide-react';
 import JSZip from 'jszip';
 import type { Dictionary } from '@/i18n/locales/ja';
 import { pdfToMarkdown } from '@/lib/pdf/pdf-to-markdown';
@@ -16,10 +17,20 @@ import {
   renderInvoiceName,
   type InvoiceMeta,
 } from '@/lib/pdf/invoice-meta';
+import {
+  deleteInvoicePreset,
+  MAX_INVOICE_PRESETS,
+  readPresets,
+  saveInvoicePreset,
+  subscribePresets,
+  type SavedInvoicePreset,
+} from '@/lib/presets';
 import { FileDropzone } from './FileDropzone';
 import { ToolShell } from './ToolShell';
 import { DownloadCard, formatBytes } from './DownloadCard';
+import { ProGateBanner } from './ProGateBanner';
 import { toolErrorMessage } from './tool-error';
+import { useProStatus } from './use-pro-status';
 
 interface InvoiceRenameToolProps {
   dict: Dictionary;
@@ -43,7 +54,8 @@ interface Result {
   url: string;
 }
 
-const MAX_FILES = 20;
+const FREE_BATCH_MAX = 3;
+const MAX_FILES = 50;
 const DESKTOP_MAX_BYTES = 100 * 1024 * 1024;
 const MOBILE_MAX_BYTES = 50 * 1024 * 1024;
 const TOTAL_MAX_MB = 200;
@@ -65,10 +77,14 @@ function ymdToIso(ymd: string | null): string {
 export function InvoiceRenameTool({ dict }: InvoiceRenameToolProps) {
   const ui = dict.toolUi;
   const copy = dict.toolPages['invoice-rename'];
+  const { pro, loading: proLoading } = useProStatus();
 
   const [rows, setRows] = useState<Row[]>([]);
   const [batchVendor, setBatchVendor] = useState('');
   const [template, setTemplate] = useState(DEFAULT_TEMPLATE);
+  const [presets, setPresets] = useState<SavedInvoicePreset[]>([]);
+  const [presetLabel, setPresetLabel] = useState('');
+  const [presetError, setPresetError] = useState<string | null>(null);
   const [maxSizeBytes, setMaxSizeBytes] = useState(DESKTOP_MAX_BYTES);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -79,6 +95,9 @@ export function InvoiceRenameTool({ dict }: InvoiceRenameToolProps) {
 
   useEffect(() => {
     if (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) setMaxSizeBytes(MOBILE_MAX_BYTES);
+    const refresh = () => setPresets(readPresets().invoices);
+    refresh();
+    return subscribePresets(refresh);
   }, []);
 
   useEffect(() => {
@@ -124,7 +143,7 @@ export function InvoiceRenameTool({ dict }: InvoiceRenameToolProps) {
     const room = MAX_FILES - rows.length;
     const accepted = files.slice(0, Math.max(0, room));
     if (files.length > room) {
-      setError(ui.errors.tooManyFiles.replace('{max}', String(MAX_FILES)));
+      setError(ui.errors.tooManyFiles.replace('{max}', String(pro ? MAX_FILES : FREE_BATCH_MAX)));
     }
     if (accepted.length === 0) return;
     const totalBytes =
@@ -155,6 +174,37 @@ export function InvoiceRenameTool({ dict }: InvoiceRenameToolProps) {
     setRows((prev) => prev.filter((row) => row.id !== id));
   }
 
+  function trimToFree() {
+    setResult(null);
+    setRows((prev) => prev.slice(0, FREE_BATCH_MAX));
+  }
+
+  function handleSavePreset() {
+    setPresetError(null);
+    const label = (presetLabel.trim() || batchVendor.trim()).slice(0, 40);
+    if (!label || !template.trim()) return;
+    const res = saveInvoicePreset({ label, vendor: batchVendor, template });
+    if (!res.ok) {
+      setPresetError(
+        res.error === 'limit'
+          ? dict.pro.presetsLimitReached.replace('{max}', String(MAX_INVOICE_PRESETS))
+          : dict.pro.presetsStorageError,
+      );
+      return;
+    }
+    setPresetLabel('');
+    setPresets(res.store.invoices);
+  }
+
+  function handleDeletePreset(id: string) {
+    setPresetError(null);
+    if (!deleteInvoicePreset(id)) {
+      setPresetError(dict.pro.presetsStorageError);
+      return;
+    }
+    setPresets(readPresets().invoices);
+  }
+
   const effectiveVendor = useCallback(
     (row: Row) => (row.vendor.trim() !== '' ? row.vendor.trim() : batchVendor.trim()),
     [batchVendor],
@@ -183,8 +233,10 @@ export function InvoiceRenameTool({ dict }: InvoiceRenameToolProps) {
     setRows((prev) => prev.map((row) => ({ ...row, vendor: v })));
   }
 
+  const blockedByPro = rows.length > FREE_BATCH_MAX && !pro;
+
   async function exportZip() {
-    if (rows.length === 0) return;
+    if (rows.length === 0 || blockedByPro) return;
     setBusy(true);
     setError(null);
     setResult(null);
@@ -233,7 +285,7 @@ export function InvoiceRenameTool({ dict }: InvoiceRenameToolProps) {
     }
   }
 
-  const canExport = rows.length > 0 && !analyzing && !busy;
+  const canExport = rows.length > 0 && !analyzing && !busy && !blockedByPro;
 
   return (
     <ToolShell
@@ -358,6 +410,94 @@ export function InvoiceRenameTool({ dict }: InvoiceRenameToolProps) {
       options={
         rows.length > 0 ? (
           <div className="space-y-5">
+            {blockedByPro && !proLoading ? (
+              <ProGateBanner
+                dict={dict}
+                count={rows.length}
+                freeMax={FREE_BATCH_MAX}
+                onTrimToFree={trimToFree}
+              />
+            ) : null}
+
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                  {dict.pro.presetsLabel}
+                  {!pro ? (
+                    <span className="rounded-full bg-brand-100 px-2 py-0.5 text-[11px] font-semibold text-brand-700">
+                      {dict.pro.proOnly}
+                    </span>
+                  ) : null}
+                </span>
+                {!pro ? (
+                  <Link
+                    href="/pricing/"
+                    className="text-xs font-medium text-brand-700 underline-offset-2 hover:underline"
+                  >
+                    {dict.pro.presetsProNote}
+                  </Link>
+                ) : null}
+              </div>
+              {pro ? (
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <input
+                    type="text"
+                    value={presetLabel}
+                    maxLength={40}
+                    placeholder={dict.pro.presetsSavePlaceholder}
+                    onChange={(e) => setPresetLabel(e.target.value)}
+                    className="w-44 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleSavePreset}
+                    disabled={
+                      (!presetLabel.trim() && !batchVendor.trim()) ||
+                      !template.trim() ||
+                      presets.length >= MAX_INVOICE_PRESETS
+                    }
+                    className="inline-flex items-center gap-1 rounded-md border border-brand-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-40"
+                  >
+                    <BookmarkPlus className="h-3.5 w-3.5" aria-hidden />
+                    {dict.pro.presetsSave}
+                  </button>
+                </div>
+              ) : null}
+              {presetError ? <p className="mt-1.5 text-xs text-red-600">{presetError}</p> : null}
+              {presets.length > 0 ? (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {presets.map((preset) => (
+                    <div
+                      key={preset.id}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setResult(null);
+                          setBatchVendor(preset.vendor);
+                          setTemplate(preset.template);
+                        }}
+                        className="font-medium text-slate-800 hover:text-brand-700"
+                      >
+                        {preset.label}
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`${dict.pro.presetsDelete}: ${preset.label}`}
+                        onClick={() => handleDeletePreset(preset.id)}
+                        className="rounded p-0.5 text-slate-400 hover:text-red-600"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : pro ? (
+                <p className="mt-1.5 text-xs text-slate-500">{dict.pro.presetsEmpty}</p>
+              ) : null}
+            </div>
+
             <div>
               <label htmlFor="batch-vendor" className="text-sm font-semibold text-slate-900">
                 {copy.batchVendorLabel}

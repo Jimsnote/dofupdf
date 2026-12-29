@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { FileText, Loader2, Trash2 } from 'lucide-react';
+import { BookmarkPlus, FileText, Loader2, Trash2 } from 'lucide-react';
 import type { Dictionary } from '@/i18n/locales/ja';
 import {
   DEFAULT_PROTECT_PERMISSIONS,
@@ -10,6 +10,14 @@ import {
   type ProtectPermissions,
 } from '@/lib/pdf/protect';
 import type { HeavyProgress } from '@/lib/pdf/heavy-worker';
+import {
+  deleteProtectPreset,
+  MAX_PROTECT_PRESETS,
+  readPresets,
+  saveProtectPreset,
+  subscribePresets,
+  type SavedProtectPreset,
+} from '@/lib/presets';
 import { FileDropzone } from './FileDropzone';
 import { ToolShell } from './ToolShell';
 import { ChainNext } from './ChainNext';
@@ -17,6 +25,7 @@ import { DownloadCard, formatBytes } from './DownloadCard';
 import { EngineStatus } from './EngineStatus';
 import { pdfBlob } from './blob';
 import { toolErrorMessage } from './tool-error';
+import { useProStatus } from './use-pro-status';
 
 interface ProtectPdfToolProps {
   dict: Dictionary;
@@ -40,16 +49,26 @@ type Printing = ProtectPermissions['printing'];
 export function ProtectPdfTool({ dict }: ProtectPdfToolProps) {
   const ui = dict.toolUi;
   const copy = dict.toolPages['protect-pdf'];
+  const { pro } = useProStatus();
   const [file, setFile] = useState<File | null>(null);
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [permissions, setPermissions] = useState<ProtectPermissions>(DEFAULT_PROTECT_PERMISSIONS);
+  const [presets, setPresets] = useState<SavedProtectPreset[]>([]);
+  const [presetLabel, setPresetLabel] = useState('');
+  const [presetError, setPresetError] = useState<string | null>(null);
   const [maxSizeBytes, setMaxSizeBytes] = useState(MAX_SIZE_BYTES);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<HeavyProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    const refresh = () => setPresets(readPresets().protect);
+    refresh();
+    return subscribePresets(refresh);
+  }, []);
 
   useEffect(() => {
     if (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
@@ -67,6 +86,32 @@ export function ProtectPdfTool({ dict }: ProtectPdfToolProps) {
 
   function setFlag(key: keyof Omit<ProtectPermissions, 'printing'>, value: boolean) {
     setPermissions((current) => ({ ...current, [key]: value }));
+  }
+
+  function handleSavePreset() {
+    setPresetError(null);
+    const label = presetLabel.trim();
+    if (!label) return;
+    const res = saveProtectPreset({ label, permissions });
+    if (!res.ok) {
+      setPresetError(
+        res.error === 'limit'
+          ? dict.pro.presetsLimitReached.replace('{max}', String(MAX_PROTECT_PRESETS))
+          : dict.pro.presetsStorageError,
+      );
+      return;
+    }
+    setPresetLabel('');
+    setPresets(res.store.protect);
+  }
+
+  function handleDeletePreset(id: string) {
+    setPresetError(null);
+    if (!deleteProtectPreset(id)) {
+      setPresetError(dict.pro.presetsStorageError);
+      return;
+    }
+    setPresets(readPresets().protect);
   }
 
   async function process() {
@@ -204,6 +249,77 @@ export function ProtectPdfTool({ dict }: ProtectPdfToolProps) {
               />
             </label>
           </div>
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                {dict.pro.presetsLabel}
+                {!pro ? (
+                  <span className="rounded-full bg-brand-100 px-2 py-0.5 text-[11px] font-semibold text-brand-700">
+                    {dict.pro.proOnly}
+                  </span>
+                ) : null}
+              </span>
+              {!pro ? (
+                <Link
+                  href="/pricing/"
+                  className="text-xs font-medium text-brand-700 underline-offset-2 hover:underline"
+                >
+                  {dict.pro.presetsProNote}
+                </Link>
+              ) : null}
+            </div>
+            {pro ? (
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  value={presetLabel}
+                  maxLength={40}
+                  placeholder={dict.pro.presetsSavePlaceholder}
+                  onChange={(e) => setPresetLabel(e.target.value)}
+                  className="w-44 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                />
+                <button
+                  type="button"
+                  onClick={handleSavePreset}
+                  disabled={!presetLabel.trim() || presets.length >= MAX_PROTECT_PRESETS}
+                  className="inline-flex items-center gap-1 rounded-md border border-brand-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-40"
+                >
+                  <BookmarkPlus className="h-3.5 w-3.5" aria-hidden />
+                  {dict.pro.presetsSave}
+                </button>
+              </div>
+            ) : null}
+            {presetError ? <p className="mt-1.5 text-xs text-red-600">{presetError}</p> : null}
+            {presets.length > 0 ? (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {presets.map((preset) => (
+                  <div
+                    key={preset.id}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setPermissions({ ...preset.permissions })}
+                      className="font-medium text-slate-800 hover:text-brand-700"
+                    >
+                      {preset.label}
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`${dict.pro.presetsDelete}: ${preset.label}`}
+                      onClick={() => handleDeletePreset(preset.id)}
+                      className="rounded p-0.5 text-slate-400 hover:text-red-600"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : pro ? (
+              <p className="mt-1.5 text-xs text-slate-500">{dict.pro.presetsEmpty}</p>
+            ) : null}
+          </div>
+
           <fieldset>
             <legend className="text-sm font-semibold text-slate-900">
               {copy.permissionsHeading}

@@ -21,6 +21,7 @@ import { pdfBlob } from './blob';
 import { toolErrorMessage } from './tool-error';
 import { SignaturePad } from './SignaturePad';
 import { SignatureImageUpload } from './SignatureImageUpload';
+import { HankoStampGenerator } from './HankoStampGenerator';
 
 interface SignPdfToolProps {
   dict: Dictionary;
@@ -74,7 +75,7 @@ export function SignPdfTool({ dict }: SignPdfToolProps) {
   const [stamps, setStamps] = useState<Stamp[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [signature, setSignature] = useState<{ dataUrl: string; aspect: number } | null>(null);
-  const [signatureTab, setSignatureTab] = useState<'draw' | 'upload'>('draw');
+  const [signatureTab, setSignatureTab] = useState<'draw' | 'stamp' | 'upload'>('draw');
   const [maxSizeBytes, setMaxSizeBytes] = useState(MAX_SIZE_BYTES);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -399,7 +400,7 @@ export function SignPdfTool({ dict }: SignPdfToolProps) {
             <div>
               <p className="mb-2 text-sm font-semibold text-slate-900">{copy.padLabel}</p>
               <div className="mb-3 inline-flex rounded-lg bg-slate-100 p-1">
-                {(['draw', 'upload'] as const).map((tab) => (
+                {(['draw', 'stamp', 'upload'] as const).map((tab) => (
                   <button
                     key={tab}
                     type="button"
@@ -410,7 +411,11 @@ export function SignPdfTool({ dict }: SignPdfToolProps) {
                         : 'text-slate-500 hover:text-slate-700'
                     }`}
                   >
-                    {tab === 'draw' ? copy.drawTab : copy.uploadTab}
+                    {tab === 'draw'
+                      ? copy.drawTab
+                      : tab === 'stamp'
+                        ? copy.stampTab
+                        : copy.uploadTab}
                   </button>
                 ))}
               </div>
@@ -420,6 +425,8 @@ export function SignPdfTool({ dict }: SignPdfToolProps) {
                   clearLabel={copy.clearPad}
                   hint={copy.padHint}
                 />
+              ) : signatureTab === 'stamp' ? (
+                <HankoStampGenerator dict={dict} onChange={setSignature} />
               ) : (
                 <SignatureImageUpload
                   onChange={setSignature}

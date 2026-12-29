@@ -28,6 +28,7 @@ export type ToolSlug =
   | 'compress-pdf'
   | 'protect-pdf'
   | 'unlock-pdf'
+  | 'redact-pdf'
   | 'watermark-pdf'
   | 'page-numbers'
   | 'pdf-to-markdown'

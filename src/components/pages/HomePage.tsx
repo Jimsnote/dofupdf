@@ -27,7 +27,7 @@ export function HomePage({ locale, dict }: HomePageProps) {
     offers: {
       '@type': 'Offer',
       price: 0,
-      priceCurrency: 'USD',
+      priceCurrency: 'JPY',
     },
     featureList: toolNames(dict),
   };

@@ -11,6 +11,8 @@ export const howToPrintReceiptsOnOneA4: Guide = {
   title: '領収書をA4用紙1枚にまとめて印刷する方法（無料・アップロードなし）',
   description:
     '電子領収書や請求書のPDFを、A4用紙1枚に2枚・4枚・6枚とまとめて並べて印刷する方法を手順つきで解説。余白や綴じしろ、切り取りガイド線も選べます。処理は完全にブラウザ内、アップロードなし。',
+  datePublished: '2026-09-29',
+  dateModified: '2026-12-29',
   intro:
     '電子領収書を台紙に糊で貼る作業は、A4にまとめて印刷する形へ置き換えられます。無料の [領収書まとめ印刷ツール](/receipt-sheet/) にPDFを最大30件ドラッグ＆ドロップし、用紙1枚あたりの枚数と余白、綴じしろを選んで「A4にまとめる」をクリックすると、receipts-a4.pdf がダウンロードできます。一般的なオンラインツールと違い、読み取りも縮小も並べ替えもすべて端末の中でおこなうため、金額と取引先が書かれた文書がサーバーへ送られることは一切ありません。',
   quickSteps: [
@@ -51,7 +53,7 @@ export const howToPrintReceiptsOnOneA4: Guide = {
       heading: 'きれいに印刷するために、用紙設定で決まること',
       paragraphs: [
         'できあがるのは普通のA4 PDFです。印刷ダイアログでは用紙をA4、拡大・縮小を「なし（100%）」に設定してください。ここで「用紙に合わせる」を選ぶと、余白まで引き伸ばされて領収書同士の間隔が詰まります。プリンターには用紙の端から印刷できない領域があるため、余白5mmを選んで切り離し線が用紙ぎりぎりまで来るなら、余白10〜15mmへ広げると安全です。',
-        '手元にプリンターがない日は、まとめた後のPDFをコンビニのネットプリントに持ち込めます。サーバーへファイルを渡すのはその時点でもう一度きりです。帳票として日付を振りたい場合は [ページ番号追加](/page-numbers/)、メール添付サイズに詰めたい場合は [PDF圧縮](/compress-pdf/)、外部へ送る前に見られないようにするなら [PDF保護](/protect-pdf/) が、同じタブの中の続きとして用意されています。',
+        '手元にプリンターがない日は、まとめた後のPDFをコンビニのネットプリントに持ち込めます。サーバーへファイルを渡すのはその時点でもう一度きりです。メール添付サイズに詰めたい場合は [PDF圧縮](/compress-pdf/)、外部へ送る前に見られないようにするなら [PDF保護](/protect-pdf/)、提出前の確認なら [提出前チェック](/pdf-check/) が、同じタブの中の続きとして用意されています。',
       ],
       image: {
         src: '/guides/how-to-print-receipts-on-one-a4/step-2.png',
@@ -83,7 +85,7 @@ export const howToPrintReceiptsOnOneA4: Guide = {
     {
       heading: 'スマホで撮った写真やJPGの領収書',
       paragraphs: [
-        'このツールが読み込めるのはPDFだけです。写真やJPGは、まず [JPGをPDFに](/jpg-to-pdf/) でPDFに変換してから追加してください。画像1枚 = PDF1ページとして数えられるので、まとめて並べる作業は変わりません。画像内の文字をテキストに起こしたいなら [OCR](/ocr-pdf/) を使います。',
+        'このツールが読み込めるのはPDFだけです。写真やJPGは、まず [JPGをPDFに](/jpg-to-pdf/) でPDFに変換してから追加してください。画像1枚 = PDF1ページとして数えられるので、まとめて並べる作業は変わりません。スキャン請求書の日付や金額からファイル名をそろえたいときは [電帳法リネーム](/invoice-rename/) がOCR付きで便利です。',
       ],
     },
     {
@@ -128,7 +130,7 @@ export const howToPrintReceiptsOnOneA4: Guide = {
   related: [
     'how-to-convert-jpg-to-pdf',
     'how-to-merge-pdf',
-    'how-to-add-page-numbers-to-pdf',
+    'how-to-rename-invoice-pdfs',
     'how-to-compress-pdf',
     'how-to-password-protect-pdf',
   ],

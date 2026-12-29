@@ -118,7 +118,7 @@ export function evaluate(facts: PdfFacts, spec: CheckSpec): Finding[] {
     findings.push({
       id: 'pages',
       level: over ? 'fail' : 'pass',
-      fixSlug: over ? 'extract-pages' : null,
+      fixSlug: over ? 'split-pdf' : null,
       detail: { pages: facts.pageCount, limitPages: spec.maxPages },
     });
   }
@@ -169,7 +169,7 @@ export function evaluate(facts: PdfFacts, spec: CheckSpec): Finding[] {
       findings.push({
         id: 'blank',
         level: 'warn',
-        fixSlug: 'remove-pages',
+        fixSlug: 'organize-pdf',
         detail: { blankCount: facts.blankPages.length },
       });
     } else {

@@ -21,6 +21,7 @@ import { DownloadCard, formatBytes } from './DownloadCard';
 import { pdfBlob } from './blob';
 import { toolErrorMessage } from './tool-error';
 import { SignatureImageUpload } from './SignatureImageUpload';
+import { HankoStampGenerator } from './HankoStampGenerator';
 
 interface HankoPdfToolProps {
   dict: Dictionary;
@@ -100,6 +101,7 @@ export function HankoPdfTool({ dict }: HankoPdfToolProps) {
   const [pageInfos, setPageInfos] = useState<SealPageInfo[]>([]);
 
   const [seal, setSeal] = useState<{ dataUrl: string; aspect: number } | null>(null);
+  const [sealTab, setSealTab] = useState<'generate' | 'upload'>('generate');
   const [sealImage, setSealImage] = useState<HTMLImageElement | null>(null);
 
   const [mode, setMode] = useState<HankoMode>('kiwame');
@@ -364,19 +366,39 @@ export function HankoPdfTool({ dict }: HankoPdfToolProps) {
           <div className="space-y-6">
             <div>
               <p className="mb-2 text-sm font-semibold text-slate-900">{copy.sealLabel}</p>
-              <SignatureImageUpload
-                onChange={setSeal}
-                copy={{
-                  choose: copy.sealChoose,
-                  change: copy.sealChange,
-                  hint: copy.sealHint,
-                  removeBg: copy.uploadRemoveBg,
-                  strength: copy.uploadStrength,
-                  empty: copy.uploadEmpty,
-                  error: copy.uploadError,
-                  tooLarge: copy.uploadTooLarge,
-                }}
-              />
+              <div className="mb-3 inline-flex rounded-lg bg-slate-100 p-1">
+                {(['generate', 'upload'] as const).map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setSealTab(tab)}
+                    className={`rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${
+                      sealTab === tab
+                        ? 'bg-white text-slate-900 shadow-sm'
+                        : 'text-slate-500 hover:text-slate-700'
+                    }`}
+                  >
+                    {tab === 'generate' ? copy.generateTab : copy.uploadTab}
+                  </button>
+                ))}
+              </div>
+              {sealTab === 'generate' ? (
+                <HankoStampGenerator dict={dict} onChange={setSeal} />
+              ) : (
+                <SignatureImageUpload
+                  onChange={setSeal}
+                  copy={{
+                    choose: copy.sealChoose,
+                    change: copy.sealChange,
+                    hint: copy.sealHint,
+                    removeBg: copy.uploadRemoveBg,
+                    strength: copy.uploadStrength,
+                    empty: copy.uploadEmpty,
+                    error: copy.uploadError,
+                    tooLarge: copy.uploadTooLarge,
+                  }}
+                />
+              )}
             </div>
 
             <div>

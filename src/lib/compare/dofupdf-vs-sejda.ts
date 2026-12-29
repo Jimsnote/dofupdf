@@ -41,7 +41,7 @@ export const dofuPdfVsSejda: Compare = {
     },
     {
       feature: '主要なツール',
-      dofuPdf: 'ページを視覚的に整理、OfficeをMarkdownへ、画像抽出',
+      dofuPdf: '保護・墨消し・電子印鑑・電帳法リネーム・領収書A4印刷・提出前チェック・結合・圧縮',
       them: 'PDF内のテキスト編集、フォーム、Bates番号',
     },
   ],

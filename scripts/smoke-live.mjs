@@ -148,7 +148,7 @@ console.log('\n3. paths');
   // 生きているパスで 307 を、引退済みパスで 410 を、それぞれ回帰として見る。
   const noSlash = await req('/protect-pdf', { method: 'HEAD' });
   check(noSlash.status === 307 && noSlash.headers.location === '/protect-pdf/', 'extensionless folder path gets a trailing slash', `${noSlash.status} -> ${noSlash.headers.location}`);
-  for (const retired of ['/merge-pdf', '/compress-pdf/', '/guides/how-to-merge-pdf/']) {
+  for (const retired of ['/qr-code', '/docx-to-markdown/', '/guides/how-to-convert-docx-to-markdown/']) {
     const r = await req(retired, { method: 'HEAD' });
     check(r.status === 410, `retired path ${retired} answers 410 Gone`, `${r.status}`);
   }
