@@ -332,8 +332,21 @@ async function handleLicense(request, env, action) {
 
       const activated = await dodoActivate(key);
       if (!activated) return upstreamUnavailable();
-      if (activated.status === 422) return deviceLimitReached(false);
-      if (activated.status === 403 || activated.status === 404) return invalidKey(false);
+      if (activated.status === 422) {
+        const code = String(activated.data?.code ?? '').toUpperCase();
+        if (
+          code.includes('EXPIRED') ||
+          code.includes('DISABLED') ||
+          code.includes('REVOKED') ||
+          code.includes('INVALID')
+        ) {
+          return invalidKey(false);
+        }
+        return deviceLimitReached(false);
+      }
+      if (activated.status === 400 || activated.status === 403 || activated.status === 404) {
+        return invalidKey(false);
+      }
       if (!activated.ok) return upstreamUnavailable();
       const instanceId = activated.data?.id;
       const productId = activated.data?.product?.product_id;
@@ -360,7 +373,13 @@ async function handleLicense(request, env, action) {
         : null;
       const verified = await dodoValidate(key, usableInstance ?? undefined);
       if (!verified) return upstreamUnavailable();
-      if (verified.status === 403 || verified.status === 404 || verified.data?.valid === false) {
+      if (
+        verified.status === 400 ||
+        verified.status === 403 ||
+        verified.status === 404 ||
+        verified.status === 422 ||
+        verified.data?.valid === false
+      ) {
         return json({ valid: false, activatedOnThisDevice: false, devices: 0 });
       }
       if (!verified.ok || verified.data?.valid !== true) return upstreamUnavailable();

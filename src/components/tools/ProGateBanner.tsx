@@ -39,6 +39,8 @@ export function ProGateBanner({
           <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
             <Link
               href="/pricing/"
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center rounded-lg bg-brand-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-brand-700"
             >
               {dict.pro.gateBuy}
@@ -52,6 +54,8 @@ export function ProGateBanner({
             </button>
             <Link
               href="/pricing/#license"
+              target="_blank"
+              rel="noopener noreferrer"
               className="text-xs font-medium text-brand-700 underline-offset-2 hover:underline"
             >
               {dict.pro.gateActivate}

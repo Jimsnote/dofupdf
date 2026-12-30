@@ -235,12 +235,66 @@ console.log('\n6. sitemap + robots');
 // ---------- 7. canonical + og on a sample ----------
 console.log('\n7. canonicals');
 {
-  const sample = ['/', '/protect-pdf/', '/unlock-pdf/', '/guides/', '/compare/', '/pricing/'];
+  const sample = ['/', '/protect-pdf/', '/unlock-pdf/', '/redact-pdf/', '/guides/', '/compare/', '/pricing/'];
   for (const path of sample) {
     const r = await req(path);
     const canon = (r.body.match(/rel="canonical" href="([^"]+)"/) ?? [])[1] ?? '';
     check(r.status === 200 && canon.startsWith(`${base}/`), `canonical of ${path} points at this host`, canon || 'MISSING');
   }
+}
+
+// ---------- 8. pro + license api ----------
+console.log('\n8. pro + license api');
+{
+  const pricing = await req('/pricing/');
+  check(
+    pricing.status === 200 &&
+      pricing.body.includes('checkout.dodopayments.com/buy/pdt_0Ns9DCqpzbuvkd7JKpHXX') &&
+      !/payhip/i.test(pricing.body),
+    '/pricing/ links Dodo checkout without Payhip leftovers',
+    `status=${pricing.status}`,
+  );
+
+  const getLic = await req('/api/license/activate', { method: 'GET' });
+  check(getLic.status === 405, 'GET /api/license/activate answers 405', `${getLic.status}`);
+
+  async function postJson(path, body) {
+    try {
+      const res = await fetch(base + path, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(15000),
+      });
+      return {
+        status: res.status,
+        demo: res.headers.get('x-license-mode'),
+        data: await res.json().catch(() => null),
+      };
+    } catch (err) {
+      return { status: 0, demo: null, data: null, error: String(err.message ?? err) };
+    }
+  }
+
+  const demoProbe = await postJson('/api/license/activate', {
+    key: 'DEMO-PRO-0000-0000',
+    deviceId: 'smoke-probe',
+  });
+  check(
+    demoProbe.status === 403 && demoProbe.demo !== 'demo',
+    'DEMO key is rejected on production (demo mode off)',
+    `status=${demoProbe.status} demo=${demoProbe.demo ?? 'none'}`,
+  );
+
+  const statusProbe = await postJson('/api/license/status', {
+    key: 'INVALID-SMOKE-PROBE',
+    deviceId: 'smoke-probe',
+  });
+  check(
+    statusProbe.status === 200 && statusProbe.data?.valid === false,
+    '/api/license/status reaches Dodo and rejects invalid key',
+    `status=${statusProbe.status} body=${JSON.stringify(statusProbe.data)}`,
+  );
 }
 
 // ---------- verdict ----------

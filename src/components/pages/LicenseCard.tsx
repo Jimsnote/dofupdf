@@ -39,13 +39,19 @@ export function LicenseCard({ dict }: LicenseCardProps) {
               ? copy.licenseNetworkError
               : copy.licenseInvalid),
       );
+    } else {
+      setKey('');
     }
     setBusy(false);
   }
 
   async function deactivate() {
     setBusy(true);
-    await deactivateLicense();
+    setError(null);
+    const result = await deactivateLicense();
+    if (!result.ok) {
+      setError(result.message ?? copy.licenseNetworkError);
+    }
     setBusy(false);
   }
 
@@ -87,7 +93,13 @@ export function LicenseCard({ dict }: LicenseCardProps) {
           {copy.licenseDeactivate}
         </button>
       ) : (
-        <div className="mt-4 flex flex-wrap items-center gap-2">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!busy && key.trim()) void activate();
+          }}
+          className="mt-4 flex flex-wrap items-center gap-2"
+        >
           <input
             type="text"
             value={key}
@@ -97,15 +109,14 @@ export function LicenseCard({ dict }: LicenseCardProps) {
             className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm sm:max-w-xs"
           />
           <button
-            type="button"
-            onClick={() => void activate()}
+            type="submit"
             disabled={busy || !key.trim()}
             className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 disabled:opacity-50"
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
             {copy.licenseActivate}
           </button>
-        </div>
+        </form>
       )}
       {error ? (
         <p role="alert" className="mt-3 rounded-lg bg-red-50 px-4 py-2.5 text-sm text-red-700">

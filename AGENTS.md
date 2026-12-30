@@ -48,10 +48,10 @@ DofuPDF（品牌沿革：CoolPDF → CPdf → NoriPDF → DofuPDF；2026-09 起�
 
 ```
 src/
-├── app/(ja)/            # 线上页面（根路径，日语）：layout/not-found + 5 内容页 + 2 工具页 + /pdf-password 枢纽 + /tools + guides/compare
-├── offline-pages/        # W1 下线的 24 个工具路由（不编译、不生成，保留待恢复）
-├── worker/index.js       # 站点 Worker：43 个撤下 URL 应答 410（wrangler main）
-├── app/sitemap.ts       # 由 tools.ts 的 live 工具派生，勿硬编码；无 lastmod（刻意）
+├── app/(ja)/            # 线上页面（根路径，日语）：layout/not-found + 5 内容页 + 14 工具页 + /pdf-password 枢纽 + /tools + guides(25)/compare(3)
+├── offline-pages/       # 下线的 13 个工具路由（不编译、不生成，保留待恢复）
+├── worker/index.js      # 站点 Worker：23 个撤下 URL 应答 410 + /api/license/* Dodo Payments 代理（wrangler main）
+├── app/sitemap.ts       # 由 tools.ts / guides 派生（53 URL），CONTENT_DATES 为真实内容日期（禁 new Date()）
 ├── app/robots.ts        # 放行 AI 爬虫（GPTBot/ClaudeBot/PerplexityBot 等）
 ├── components/
 │   ├── layout/          # Header/Footer/SiteShell/AnalyticsScript（无语言切换器，单语站）
@@ -63,8 +63,10 @@ src/
 ├── i18n/locales/ja.ts   # 唯一字典，**Dictionary 类型源头**（`export type Dictionary = typeof ja`，结构即契约）
 ├── lib/site.ts          # SITE_NAME='DofuPDF' / SITE_URL（默认 https://dofupdf.com）/ GITHUB_URL / CONTACT_EMAIL（support@dofupdf.com，CF Email Routing 转发）
 ├── lib/seo.ts           # buildAlternates / pageMetadata / localizedPath / OG_IMAGE_URL
-├── lib/tools.ts         # 工具注册表（slug/图标/status/category；W1 起仅 protect/unlock 为 live，其余 offline；HWP/HWPX 已整体删除）
-├── lib/guides/          # 教程内容系统（日语）：types.ts + index.ts 注册表 + 21 个 <slug>.ts 数据文件
+├── lib/tools.ts         # 工具注册表（slug/图标/status/category；14 live + 13 offline；HWP/HWPX 已整体删除）
+├── lib/license.ts       # Pro 授权客户端状态（localStorage + 跨标签页 storage 同步 + 7 天验证缓存 + 安全解绑）
+├── lib/presets.ts       # Pro 本地预设存储（localStorage key dofupdf-presets-v1：印鑑5/取引先10/権限5）
+├── lib/guides/          # 教程内容系统（日语）：types.ts + index.ts（25 live）+ 10 个未注册数据文件
 ├── lib/compare/         # 竞品对比页（日语）：dofupdf-vs-ilovepdf / -smallpdf / -sejda
 └── lib/pdf/             # 纯函数处理层（与 React 解耦，Node 可测）
 ```
@@ -75,10 +77,10 @@ src/
 
 - **新增工具**：`lib/pdf/` 纯函数 → `components/tools/` 组件 → ToolPageScaffold 加 slug → `(ja)/` 加薄路由 → `ja.ts` 加 `toolPages` 条目（**只增不改既有 key**，它是类型源头）→ `tools.ts` 置 live → 验证 → Node 实测核心逻辑
 - **日语文案**：`ja.ts` 是唯一字典，key/结构/数组长度即全站类型契约；metaTitle ≤60 字符、metaDescription ≤160；工具名/三支柱等固定术语以 `ja.ts` 既有译法为准。**血泪教训（原韩语语境同款适用）：AI 生成日语时长段落极易夹带其它语种词或造出非词汇的假名/汉字组合**，写入后必须跑机械校验：`npm run check:lang`（`scripts/check-language.mjs`，扫描假名/汉字之间夹带的拉丁词、简体特用字、韩文等，白名单在脚本内；扫描文件清单固化在脚本中，无需传参）。**绝不用手打 CJK 做 SearchReplace**（匹配不上就 Read 取精确原文，或改用最短唯一子串）。
-- **改写既有日语文案**（降翻译腔）：闸门是 `npm run check:copy`（基线 `scripts/copy-baseline.json`，当前 2423 串；扫描对象含 ja.ts / site.ts / tools.ts / guides / compare 的字符串字面量——tools.ts 新增 category 等字面量也会计入基线）。它 FAIL：key 增删改名、插值占位符集合变化、中文标点（`，；！“”‘’`）、空串、首尾空白（`*Connector`/`*Separator` 除外，它们带空格是故意的）；它 NOTE：title>60 / description>160、相对基线膨胀 >1.8x 或缩水 <0.35x、` — ` 与 `ユーザーの` 的棘轮计数（参照值 `scripts/copy-tells.json`，只允许下降）。文案里引用「用户可能输入的字符」时必须照实写全角符号，行尾加 `// copy-check: allow-cjk-punctuation` 豁免。改写规则与术语表在 `docs/COPY-JA-STYLE.md`（docs/ 不入库，仅本地）；核心三条：` — ` 拆句、`ユーザーの+名词` 换 `お使いの/手元の/～の中で`、`すべての` 冗余量词删短。**一批一 commit，基线只在整批确认后才 `--update` 重钉**（重钉等于宣布新基准，先读 diff）。
+- **改写既有日语文案**（降翻译腔）：闸门是 `npm run check:copy`（基线 `scripts/copy-baseline.json`，当前 3582 串；扫描对象含 ja.ts / site.ts / tools.ts / guides / compare 的字符串字面量——tools.ts 新增 category 等字面量也会计入基线）。它 FAIL：key 增删改名、插值占位符集合变化、中文标点（`，；！“”‘’`）、空串、首尾空白（`*Connector`/`*Separator` 除外，它们带空格是故意的）；它 NOTE：title>60 / description>160、相对基线膨胀 >1.8x 或缩水 <0.35x、` — ` 与 `ユーザーの` 的棘轮计数（参照值 `scripts/copy-tells.json`，只允许下降）。文案里引用「用户可能输入的字符」时必须照实写全角符号，行尾加 `// copy-check: allow-cjk-punctuation` 豁免。改写规则与术语表在 `docs/COPY-JA-STYLE.md`（docs/ 不入库，仅本地）；核心三条：` — ` 拆句、`ユーザーの+名词` 换 `お使いの/手元の/～の中で`、`すべての` 冗余量词删短。**一批一 commit，基线只在整批确认后才 `--update` 重钉**（重钉等于宣布新基准，先读 diff）。
 - **文件读写**：含 CJK 的文件一律用 Read/SearchReplace/Write 或 Node 处理；PowerShell 读写会损坏 UTF-8。`node -e` 的内联引号会被 PowerShell 破坏，复杂逻辑写成 `.mjs` 再 `node` 运行。
 - **验证三件套**（提交前必跑）：`npm run type-check` / `npm run lint` / `npm run build`；改文案文件时加跑 `npm run check:lang` + `npm run check:copy`
-- **部署后动作**：`npm run smoke:live`（48 项线上检查：重定向环/安全头/缓存/404/旧语言 301/引擎资源/sitemap 全量 URL，失败退出码非 0）→ 有页面增删改时 `npm run indexnow`（全量需先 `npm run build`；Google 不参与 IndexNow，新页要去 GSC 手动请求编入索引）
+- **部署后动作**：`npm run smoke:live`（58 项线上检查：重定向环/安全头/缓存/404/410/旧语言 301/引擎资源/sitemap 全量 53 URL/canonical/Pro Dodo 结账与 license API 探针，失败退出码非 0）→ 有页面增删改时 `npm run indexnow`（全量需先 `npm run build`；Google 不参与 IndexNow，新页要去 GSC 手动请求编入索引）
 - **测试**：无测试框架；核心逻辑用临时 Node 脚本实测（用后删除）。CJS 模式编译（`tsc --module commonjs`）再 require，避免 ESM 路径坑
 - **git**：main 分支，英文 commit message；用户已授权本地 commit；**push 前必须经用户确认**（GitHub Desktop 由用户操作）
 - **许可**：AGPL-3.0；新增第三方依赖时核对许可证（优先 MIT/Apache；GPL 系引入即传染）
@@ -100,5 +102,7 @@ src/
 - 新增 2026-09：**转向日本市场 + 品牌更名 DofuPDF（dofupdf.com）**——删除韩语字典与 `(ko)` 路由组、新建 `ja.ts` 全量日语字典、路由组改 `(ja)`、17 篇 guides 与 3 篇 compare 全量重命名为 `dofupdf-vs-*` 并译成日语、OCR 语种 eng+kor → **eng+jpn**、HWP/HWPX 两个工具**整体下线**（注册表条目、渲染器 `hwpx-parse/hwpx-render`、内嵌韩文字体与相关依赖均已删除）、豆腐主题 logo（`public/logo.svg` / `src/app/icon.svg`）与 PWA PNG 图标重制、llms.txt/_redirects/manifest/sitemap 等 SEO 资产同步；`npm run build` 静态导出通过（51 页），全库韩文/简体残留扫描为 0
 - 新增 2026-09 下旬：日本市场三工具 **hanko-pdf（押印・契印/割り印）/ invoice-rename（請求書 PDF リネーム）/ pdf-check（提出前 PDF チェック）**（引擎 `lib/pdf/hanko.ts` / `invoice-meta.ts` / `check.ts`）+ 配套 3 篇 guides；**/tools 分类目录页**（6 分类 organize/convert/stamp/security/business/other，`tools.ts` 加 `category` 字段 + `toolGroups()`，导航「ツール」入口指向此页）；新页面日文经四轮审查修订（P0/P1/P2），基线重钉 2423 串；build 64 页、sitemap 58 URL
 - 外部接入与收录已完成（2026-09-30）：GitHub 仓库 `Jimsnote/dofupdf` 已建、origin=main、push 触发自动部署；**Bing**：`BingSiteAuth.xml` 验证 + sitemap 提交 + **IndexNow 58 URL 全量提交 HTTP 200**；**GSC**：域名属性验证 + sitemap 提交（58 URL 线上实测全 200、无坏链无重定向；初期 "Couldn't fetch" 为新 property 暂时性延迟，无需改动）
-- 进行中/待办：`docs/TODO.md`（养收录 → AdSense；二期候选：表单设计器 `docs/FORM-DESIGNER.md`、证件照排版）
+- 新增 2026-11：**Dodo Payments 迁移 + 页脚联系邮箱**——Pro 结账与授权从 Payhip 迁至 Dodo Payments（公开端点，生产无需 API Key/Secret，固定校验产品 ID `pdt_0Ns9DCqpzbuvkd7JKpHXX`，KV 存哈希 key + instance ID + product ID）；页脚显示 `support@dofupdf.com`。
+- 新增 2026-12：**日本市場向け 14 ツール化＋Pro 横展開＋全面巡检修复**——保留 protect/unlock，新建 **redact-pdf**（完全黒塗り・墨消し＋XMP/`/Info` メタデータ消去，`updateMetadata: false` 修复），恢复 11 个已加固工具，集成电子印鑑生成器（丸印・データ印・角印），`ProGateBanner` 硬拦截 `≥4` 文件（新标签打开 `/pricing/`），`license.ts` 支持跨标签页 `storage` 同步与安全解绑，`LicenseCard` 支持回车提交与解绑失败提示，Worker 兼容 Dodo `400`/`422` 语义细分；build 59 页、sitemap 53 URL、25 篇 live 指南。
+- 进行中/待办：`docs/TODO.md`（真实卡 Dodo 结账回归 → `npm run indexnow` / GSC 新页收录请求 → 指南截图刷新 → AdSense；二期候选：表单设计器 `docs/FORM-DESIGNER.md`、证件照排版）
 - 已知限制：文字水印 canvas 路径、EXIF 重编码路径未经 Node 测试（浏览器已人工验收）；qpdf AES-256 下 accessibility 权限不生效（规范行为，FAQ 已说明）

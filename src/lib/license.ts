@@ -35,13 +35,20 @@ export function getDeviceId(): string {
   }
 }
 
-/** 状態変化を購読するための簡易イベント（同一タブ内）。 */
+/** 状態変化を購読するための簡易イベント（同一タブ＋他タブ同期）。 */
 const listeners = new Set<() => void>();
+let storageListenerAttached = false;
 function emit() {
   for (const listener of listeners) listener();
 }
 export function subscribeLicense(listener: () => void): () => void {
   listeners.add(listener);
+  if (typeof window !== 'undefined' && !storageListenerAttached) {
+    storageListenerAttached = true;
+    window.addEventListener('storage', (event) => {
+      if (event.key === STORAGE_KEY || event.key === null) emit();
+    });
+  }
   return () => listeners.delete(listener);
 }
 
@@ -173,16 +180,30 @@ export async function validateStoredLicense(): Promise<'valid' | 'invalid' | 'un
   }
 }
 
-/** Deactivates this device and clears the stored key. */
-export async function deactivateLicense(): Promise<void> {
+/**
+ * Deactivates this device on the server first and only clears the stored key
+ * when the server confirms deactivation. On network or upstream errors the local
+ * license stays intact so a 3-device seat is not orphaned.
+ */
+export async function deactivateLicense(): Promise<ApiResult> {
   const stored = readLicense();
-  const deviceId = getDeviceId();
-  if (stored && deviceId) {
-    try {
-      await post('/api/license/deactivate', { key: stored.key, deviceId });
-    } catch {
-      // 通信に失敗しても端末側のライセンスは外す
-    }
+  if (!stored) {
+    writeLicense(null);
+    return { ok: true };
   }
-  writeLicense(null);
+  const deviceId = getDeviceId();
+  if (!deviceId) return { ok: false, error: 'storage' };
+  try {
+    const { status, data } = await post<{ ok?: boolean; error?: string; message?: string }>(
+      '/api/license/deactivate',
+      { key: stored.key, deviceId },
+    );
+    if (status === 200 && data?.ok === true) {
+      writeLicense(null);
+      return { ok: true };
+    }
+    return { ok: false, error: 'network', message: data?.message };
+  } catch {
+    return { ok: false, error: 'network' };
+  }
 }

@@ -18,13 +18,13 @@ const staticPaths = ['', '/about', '/privacy', '/terms', '/faq', '/tools', '/pdf
 const CONTENT_DATES: Record<string, string> = {
   // 2026-12-29：日本市場向け14ツール化・完全墨消し・電子印鑑・Pro横展開・プライバシー§3更新
   '': '2026-12-29',
-  '/about': '2026-10-28',
-  '/privacy': '2026-12-29',
-  '/terms': '2026-11-02',
+  '/about': '2026-12-30',
+  '/privacy': '2026-12-30',
+  '/terms': '2026-12-30',
   '/faq': '2026-12-29',
   '/tools': '2026-12-29',
   '/pdf-password': '2026-10-28',
-  '/pricing': '2026-12-29',
+  '/pricing': '2026-12-30',
   '/tokushoho': '2026-11-17',
   '/protect-pdf': '2026-12-29',
   '/unlock-pdf': '2026-11-02',
